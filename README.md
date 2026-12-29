@@ -1,0 +1,19 @@
+# SEB-SYNTHFOU
+
+Contrôleur à mains nues (ou à la tête) devant la caméra : 10 boutons (boucles à 125 BPM), 9 faders d'effets, 1 fader de volume, un clavier « laser » avec gammes.
+
+## Lancer
+Il faut [Node.js](https://nodejs.org). Puis :
+
+    node serveur-local.js 8771
+
+et ouvrir http://localhost:8771/ (sur Mac : double-clic sur `Lancer SEB-SYNTHFOU.command`). Cliquer une fois dans la page pour activer le son.
+
+## Jouer
+- Menu **Pointeur** (barre du haut, souris en haut de l’écran) : Mains ou Tête.
+- Devant la caméra : rester sur un bouton le bascule, sur un fader le saisit, sur une touche la joue.
+- Clavier (AZERTY) : `AZERTYUIOP` boutons, `QSDFGHJKLM` faders (Maj pour descendre).
+- Faders 1 à 9 : filtre, résonance, saturation, réduction d'échantillonnage, chorus, phaser, auto pan, delay, réverbération. Fader 10 : volume.
+
+## Licence
+CC BY-NC 4.0, © 2026 Sébastien Gay. Les boucles sont synthétisées par `boucles.py`. Détection des mains et du visage : MediaPipe (Google, Apache 2.0).

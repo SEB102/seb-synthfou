@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEB-SYNTHFOU</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="away">
+  <button id="cam">▶ Démarrer la caméra</button>
+  <label>Pointeur <select id="pointer"><option value="mains">Mains</option><option value="tete">Tête</option></select></label>
+  <div id="msg">Démarrage de la caméra…</div>
+  <canvas id="view" width="320" height="180"></canvas>
+  <div id="credits">SEB-SYNTHFOU · Sébastien Gay · Décembre 2026 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" target="_blank" rel="noopener">Licence CC BY-NC 4.0</a> · Détection : <a href="https://github.com/google-ai-edge/mediapipe" target="_blank" rel="noopener">MediaPipe</a> (Google, Apache 2.0)</div>
+</header>
+<main></main>
+<div id="scalePanel" hidden>
+  <h3>Tonique</h3><div id="roots"></div>
+  <h3>Gamme</h3><div id="modes"></div>
+  <button id="scaleOk">OK</button>
+</div>
+<script src="mains/mediapipe-mains.js"></script>
+<script src="moteur.js"></script>
+<script src="clavier.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
