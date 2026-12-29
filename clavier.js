@@ -45,5 +45,6 @@ function showScale() {
 function setScale(change) {
   setKeys(new Set()); Object.assign(scale, change);
   try { localStorage.setItem('seb-airfaders-gamme', JSON.stringify(scale)); } catch (e) {}
-  showScale();
+  showScale(); retune();
 }
+retune();   // boucles chargées avant la lecture de la gamme mémorisée

@@ -68,9 +68,16 @@ loops.append(pad * (0.75 + 0.25 * np.sin(2 * np.pi * x * 4 / D)) * 0.35)
 up = noise(1.92, 300, 12000) * (t(1.92) / 1.92) ** 3 * 0.6
 loops.append(loop(8, [(0, up, 0.8), (16, env(sweep(1.5, 900, 40, 0.25), 0.5), 0.8), (16, env(noise(1.8, 200, 9000), 0.35), 0.6)]))
 
+# les boucles 5, 6 et 8 ne gardent que la batterie : leurs notes sont jouées par gammes-boucles.js, dans la gamme choisie
+drums = {5: every({0, 4, 8, 12}, kick, 1, 128) + every({4, 12}, clap, 0.8, 128) + every({2, 6, 10, 14}, lambda: hat(0.07), 0.8, 128),
+         6: every({0, 4, 8, 12}, kick, 1, 64) + every({4, 12}, clap, 0.8, 64) + every({2, 6, 10, 14}, lambda: hat(0.07), 0.8, 64),
+         8: every({0, 4, 8, 12}, kick) + every({2, 6, 10, 14}, lambda: hat(0.09), 0.8) + every(set(range(1, 16, 2)), hat, 0.35)}
 os.makedirs('samples', exist_ok=True)
 for i, y in enumerate(loops, 1):
-    y = y / np.abs(y).max() * 0.85
+    level = 0.85 / np.abs(y).max()      # niveau de la boucle complète (à reporter dans LEVELS de gammes-boucles.js)
+    if i in drums: y = loop(round(len(y) / SR * BPM / 60), drums[i])
+    print('niveau', i, round(float(level), 4))
+    y = y * level
     with wave.open(f'samples/{i:02d}.wav', 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype('<i2').tobytes())
     print(i, round(len(y) / SR * BPM / 60), 'temps')

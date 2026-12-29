@@ -83,7 +83,10 @@ function sendFader(n, cc) { fx[n - 1](cc / 127); }
 // ---------- boucles : bouton allumé = la boucle joue ; départs et arrêts au début d'une mesure ----------
 const loops = BEATS.map((beats, i) => ({ beats, buffer: null, src: null }));
 loops.forEach(async (l, i) => {
-  try { l.buffer = await ac.decodeAudioData(await (await fetch('samples/' + String(i + 1).padStart(2, '0') + '.wav')).arrayBuffer()); }
+  try {
+    l.buffer = await ac.decodeAudioData(await (await fetch('samples/' + String(i + 1).padStart(2, '0') + '.wav?v=5')).arrayBuffer());
+    if (TONAL[i]) { l.drums = l.buffer; l.buffer = render(TONAL[i], l.drums); }
+  }
   catch (e) { say('Boucle ' + (i + 1) + ' illisible.'); }
   if (l.wanted) sendButton(i + 1, true);
 });
@@ -99,10 +102,19 @@ function sendButton(n, on) {
   }
   if (!l.buffer || l.src) return;
   if (!sounding.size) origin = ac.currentTime + 0.05;   // rien ne joue : départ immédiat
+  l.start = Math.max(origin, nextBar());
+  play(l, l.start, 0);
+}
+function play(l, when, offset) {
   const src = l.src = ac.createBufferSource();
   src.buffer = l.buffer; src.loop = true; src.loopEnd = l.beats * 60 / TEMPO;
-  l.start = Math.max(origin, nextBar());
-  src.connect(bus); src.start(l.start); sounding.add(src); src.onended = () => sounding.delete(src);
+  src.connect(bus); src.start(when, offset); sounding.add(src); src.onended = () => sounding.delete(src);
+}
+// remplace le son d'une boucle en cours par sa nouvelle version, à la mesure suivante
+function restart(l) {
+  const when = Math.max(l.start, nextBar());
+  l.src.stop(l.start > ac.currentTime ? 0 : when);
+  play(l, when, (when - l.start) % (l.beats * 60 / TEMPO));
 }
 
 // ---------- clavier « laser » : la hauteur plonge sur la note, puis tient tant qu'on reste sur la touche ----------

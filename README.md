@@ -18,5 +18,8 @@ https://seb102.github.io/seb-synthfou/ (ordinateur, Android, iPhone). Bouton ⛶
 - Clavier (AZERTY) : `AZERTYUIOP` boutons, `QSDFGHJKLM` faders (Maj pour descendre).
 - Faders 1 à 9 : filtre, résonance, saturation, réduction d'échantillonnage, chorus, phaser, auto pan, delay, réverbération. Fader 10 : volume (80 % à l'ouverture).
 
+## Gammes
+Les boucles 5, 6, 8 et 9 suivent la tonique et le mode choisis (changement à la mesure suivante). « Libre » : boucle 5 en la mineur, 6, 8 et 9 en mi mineur.
+
 ## Licence
 CC BY-NC 4.0, © 2026 Sébastien Gay. Les boucles sont synthétisées par `boucles.py`. Détection des mains et du visage : MediaPipe (Google, Apache 2.0).
