@@ -286,10 +286,10 @@ const AirHands = (() => {
     if (status.running) return;
     status.error = '';
     try {
-      await load();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Caméra indisponible (page non sécurisée : utiliser http://localhost ou https).');
       stream = await navigator.mediaDevices.getUserMedia({ video: Object.assign({ width: { ideal: 1280 }, height: { ideal: 720 } }, opts.deviceId ? { deviceId: { exact: opts.deviceId } } : {}), audio: false });
       video = video || document.createElement('video'); video.playsInline = true; video.muted = true; video.srcObject = stream; await video.play();
+      await load();
       status.running = true; status.frames = 0; lastVideoTime = -1; filters = {}; tFps = performance.now(); nFps = 0;
       refreshDevices();
       raf = requestAnimationFrame(loop);

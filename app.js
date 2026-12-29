@@ -40,6 +40,15 @@ function showKeyboard(show) {
   try { localStorage.setItem('seb-airfaders-clavier', show ? '1' : '0'); } catch (e) {}
 }
 kbBtn.onclick = () => showKeyboard(zKeys.hidden);
+// plein écran et barre de réglages : au doigt ou à la souris (le navigateur refuse le plein écran à un geste filmé)
+const sideButton = (id, text, title, action) => { const b = document.createElement('button'); b.id = id; b.textContent = text; b.title = title; b.onclick = action; document.querySelector('main').appendChild(b); };
+sideButton('fsBtn', '⛶', 'Plein écran', () => {
+  const d = document, el = d.documentElement, ask = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (d.fullscreenElement || d.webkitFullscreenElement) return (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  if (!ask) return say('Sur iPhone : Partager, puis « Sur l’écran d’accueil », et ouvrir depuis l’icône pour le plein écran.');
+  ask.call(el);
+});
+sideButton('menuBtn', '☰', 'Réglages', () => showBar());
 let shown = true; try { shown = localStorage.getItem('seb-airfaders-clavier') !== '0'; } catch (e) {}
 showKeyboard(shown);
 const ui = el => el.target || (el.target = { el });   // bouton d'interface visé par un index
@@ -206,3 +215,6 @@ $('cam').onclick = () => { if (!AirHands.status.running) return startCamera(fals
 addEventListener('visibilitychange', () => { if (document.hidden) setKeys(new Set()); });
 addEventListener('pagehide', () => setKeys(new Set()));
 startCamera(true);   // la caméra démarre dès l'ouverture
+// si le navigateur a refusé ce démarrage sans geste, le premier toucher ou la première touche la relance
+const retry = e => { if (e.target !== $('cam') && !AirHands.status.running && !$('cam').disabled) startCamera(true); removeEventListener('pointerup', retry); removeEventListener('keydown', retry); };
+addEventListener('pointerup', retry); addEventListener('keydown', retry);

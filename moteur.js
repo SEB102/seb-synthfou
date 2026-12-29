@@ -2,7 +2,7 @@
 const TEMPO = 125, BAR = 4 * 60 / TEMPO, BEATS = [8, 8, 8, 8, 32, 16, 8, 8, 32, 8];
 const ac = new AudioContext();
 function audio() { if (ac.state === 'suspended') ac.resume(); return ac; }
-for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, audio);
+for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, audio);
 const G = v => { const g = ac.createGain(); g.gain.value = v; return g; };
 const set = (param, v) => param.setTargetAtTime(v, ac.currentTime, 0.02);
 const chain = (...n) => n.reduce((a, b) => (a.connect(b), b));

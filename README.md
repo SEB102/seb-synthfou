@@ -9,6 +9,9 @@ Il faut [Node.js](https://nodejs.org). Puis :
 
 et ouvrir http://localhost:8771/ (sur Mac : double-clic sur `Lancer SEB-SYNTHFOU.command`). Cliquer une fois dans la page pour activer le son.
 
+## En ligne
+https://seb102.github.io/seb-synthfou/ (ordinateur, Android, iPhone). Bouton ⛶ : plein écran ; sur iPhone, « Sur l’écran d’accueil ». Bouton ☰ : réglages.
+
 ## Jouer
 - Menu **Pointeur** (barre du haut, souris en haut de l’écran) : Mains ou Tête.
 - Devant la caméra : rester sur un bouton le bascule, sur un fader le saisit, sur une touche la joue.
