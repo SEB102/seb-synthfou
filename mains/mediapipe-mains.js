@@ -250,6 +250,19 @@ const AirHands = (() => {
   function inject(fr) { status.injected = !!fr; latest = fr || { t: 0, w: 0, h: 0, hands: [] }; }
 
   // ---------- démarrage ----------
+  // télécharge un modèle en notant l'avancement dans status.progress (0 à 100)
+  async function download(name, size) {
+    const res = await fetch(BASE + name);
+    if (!res.ok) throw new Error(name + ' introuvable (' + res.status + ')');
+    const reader = res.body.getReader(), parts = [];
+    for (let got = 0; ;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value); got += value.length; status.progress = Math.min(100, Math.round(100 * got / size));
+    }
+    return new Uint8Array(await new Blob(parts).arrayBuffer());
+  }
+
   async function load() {
     if (landmarker) return landmarker;
     if (loading) return loading;
@@ -258,7 +271,8 @@ const AirHands = (() => {
       try { vision = await import(BASE + 'vision_bundle.mjs'); }
       catch (e) { throw new Error('Moteur MediaPipe non chargé (' + e.message + '). Lancer « node serveur-local.js » puis ouvrir http://localhost:8765/ : un module ES ne se charge pas depuis file://.'); }
       const fileset = await vision.FilesetResolver.forVisionTasks(BASE.replace(/\/$/, ''));
-      const make = delegate => vision.HandLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: BASE + 'hand_landmarker.task', delegate }, runningMode: 'VIDEO', numHands: config.numHands, minHandDetectionConfidence: config.minDetect, minHandPresenceConfidence: config.minPresence, minTrackingConfidence: config.minTrack });
+      const model = await download('hand_landmarker.task', 7819105);
+      const make = delegate => vision.HandLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetBuffer: model.slice(), delegate }, runningMode: 'VIDEO', numHands: config.numHands, minHandDetectionConfidence: config.minDetect, minHandPresenceConfidence: config.minPresence, minTrackingConfidence: config.minTrack });
       try { landmarker = await make('GPU'); status.delegate = 'GPU'; }
       catch (e) { landmarker = await make('CPU'); status.delegate = 'CPU'; }
       return landmarker;
@@ -284,12 +298,14 @@ const AirHands = (() => {
 
   async function start(opts = {}) {
     if (status.running) return;
-    status.error = '';
+    status.error = ''; status.camera = false;
+    const engine = load(); engine.catch(() => {});   // moteur téléchargé pendant que la caméra s'ouvre
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Caméra indisponible (page non sécurisée : utiliser http://localhost ou https).');
       stream = await navigator.mediaDevices.getUserMedia({ video: Object.assign({ width: { ideal: 1280 }, height: { ideal: 720 } }, opts.deviceId ? { deviceId: { exact: opts.deviceId } } : {}), audio: false });
       video = video || document.createElement('video'); video.playsInline = true; video.muted = true; video.srcObject = stream; await video.play();
-      await load();
+      status.camera = true;
+      await engine;
       status.running = true; status.frames = 0; lastVideoTime = -1; filters = {}; tFps = performance.now(); nFps = 0;
       refreshDevices();
       raf = requestAnimationFrame(loop);

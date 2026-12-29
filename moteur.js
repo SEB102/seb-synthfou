@@ -119,19 +119,19 @@ function restart(l) {
 
 // ---------- clavier « laser » : la hauteur plonge sur la note, puis tient tant qu'on reste sur la touche ----------
 function voice(q) {
-  const a = audio(), t = a.currentTime, f = 440 * 2 ** ((q - 69) / 12), g = G(0), lpf = filter('lowpass', 12000, 14);
-  const oscs = [['sawtooth', 1], ['square', 1.006]].map(([type, ratio]) => {
+  const a = audio(), t = a.currentTime, f = 440 * 2 ** ((q - 69) / 12), g = G(0), lpf = filter('lowpass', 6000, 6);
+  const oscs = [['sawtooth', 1], ['triangle', 1.006]].map(([type, ratio]) => {
     const o = a.createOscillator(); o.type = type;
-    o.frequency.setValueAtTime(f * ratio * 8, t); o.frequency.exponentialRampToValueAtTime(f * ratio, t + 0.18);
+    o.frequency.setValueAtTime(f * ratio * 3, t); o.frequency.exponentialRampToValueAtTime(f * ratio, t + 0.22);
     o.connect(lpf); o.start(); return o;
   });
-  const vib = a.createOscillator(), depth = G(f * 0.03); vib.frequency.value = 11; vib.connect(depth); oscs.forEach(o => depth.connect(o.frequency)); vib.start(t + 0.18);
-  lpf.frequency.setValueAtTime(12000, t); lpf.frequency.exponentialRampToValueAtTime(Math.min(f * 6, 12000), t + 0.25);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.2, t + 0.005);
+  const vib = a.createOscillator(), depth = G(f * 0.012); vib.frequency.value = 7; vib.connect(depth); oscs.forEach(o => depth.connect(o.frequency)); vib.start(t + 0.22);
+  lpf.frequency.setValueAtTime(6000, t); lpf.frequency.exponentialRampToValueAtTime(Math.min(f * 4, 6000), t + 0.3);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.28, t + 0.025);
   chain(lpf, g, bus);
   return () => {
-    const u = a.currentTime; g.gain.cancelScheduledValues(u); g.gain.setValueAtTime(g.gain.value, u); g.gain.linearRampToValueAtTime(0, u + 0.12);
-    for (const o of oscs) { o.frequency.cancelScheduledValues(u); o.frequency.setValueAtTime(f, u); o.frequency.exponentialRampToValueAtTime(f / 4, u + 0.12); o.stop(u + 0.13); }
-    vib.stop(u + 0.13);
+    const u = a.currentTime; g.gain.cancelScheduledValues(u); g.gain.setValueAtTime(g.gain.value, u); g.gain.linearRampToValueAtTime(0, u + 0.2);
+    for (const o of oscs) { o.frequency.cancelScheduledValues(u); o.frequency.setValueAtTime(f, u); o.frequency.exponentialRampToValueAtTime(f / 2, u + 0.2); o.stop(u + 0.21); }
+    vib.stop(u + 0.21);
   };
 }

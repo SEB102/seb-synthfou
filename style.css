@@ -107,3 +107,6 @@
     #view { width: 96px; height: 54px; }
   }
   @media (pointer: coarse) { .btn kbd, .strip kbd { display: none; } }
+
+#wait { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 40; padding: 10px 18px; border-radius: 20px; background: #000d; color: #fff; font: 600 14px system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+#wait[hidden] { display: none; }

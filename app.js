@@ -214,8 +214,15 @@ const say = (t, quiet) => { $('msg').textContent = t; if (!quiet) showBar(); };
 const camLabel = () => { $('cam').textContent = AirHands.status.running ? '■ Arrêter la caméra' : '▶ Démarrer la caméra'; };
 async function startCamera(quiet) {   // quiet : à l'ouverture, seule une erreur fait apparaître la barre
   $('cam').disabled = true; say('Chargement du moteur…', quiet);
+  // témoin toujours visible tant que la détection se prépare
+  const wait = $('wait'), tick = () => {
+    const s = AirHands.status;
+    wait.textContent = (s.camera ? 'Caméra allumée' : 'Ouverture de la caméra…') + ' · détection ' + (s.progress >= 100 ? 'en préparation…' : (s.progress || 0) + ' %');
+  };
+  tick(); wait.hidden = false; const timer = setInterval(tick, 200);
   try { await AirHands.start(); say('Pointez avec les mains ou la tête : restez sur un bouton pour l’actionner, sur un fader pour le saisir, sur une touche pour la jouer.', quiet); }
   catch (e) { say('Caméra : ' + e.message); }
+  clearInterval(timer); wait.hidden = true;
   camLabel(); $('cam').disabled = false;
 }
 $('cam').onclick = () => { if (!AirHands.status.running) return startCamera(false); AirHands.stop(); camLabel(); say('Caméra arrêtée.'); };
@@ -224,6 +231,7 @@ addEventListener('visibilitychange', () => { if (document.hidden) setKeys(new Se
 addEventListener('pagehide', () => setKeys(new Set()));
 setValue(strips[9], 0.8);   // volume à 80 % à l'ouverture
 startCamera(true);   // la caméra démarre dès l'ouverture
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // si le navigateur a refusé ce démarrage sans geste, le premier toucher ou la première touche la relance
 const retry = e => { if (e.target !== $('cam') && !AirHands.status.running && !$('cam').disabled) startCamera(true); removeEventListener('pointerup', retry); removeEventListener('keydown', retry); };
 addEventListener('pointerup', retry); addEventListener('keydown', retry);
