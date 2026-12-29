@@ -127,7 +127,7 @@ function voice(q) {
   });
   const vib = a.createOscillator(), depth = G(f * 0.03); vib.frequency.value = 11; vib.connect(depth); oscs.forEach(o => depth.connect(o.frequency)); vib.start(t + 0.18);
   lpf.frequency.setValueAtTime(12000, t); lpf.frequency.exponentialRampToValueAtTime(Math.min(f * 6, 12000), t + 0.25);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.11, t + 0.005);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.2, t + 0.005);
   chain(lpf, g, bus);
   return () => {
     const u = a.currentTime; g.gain.cancelScheduledValues(u); g.gain.setValueAtTime(g.gain.value, u); g.gain.linearRampToValueAtTime(0, u + 0.12);
