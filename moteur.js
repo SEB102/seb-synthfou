@@ -119,15 +119,15 @@ function restart(l) {
 
 // ---------- clavier « laser » : la hauteur plonge sur la note, puis tient tant qu'on reste sur la touche ----------
 function voice(q) {
-  const a = audio(), t = a.currentTime, f = 440 * 2 ** ((q - 69) / 12), g = G(0), lpf = filter('lowpass', 6000, 6);
-  const oscs = [['sawtooth', 1], ['triangle', 1.006]].map(([type, ratio]) => {
+  const a = audio(), t = a.currentTime, f = 440 * 2 ** ((q - 69) / 12), g = G(0), lpf = filter('lowpass', 2500, 0);
+  const oscs = [['triangle', 1], ['sine', 1.004]].map(([type, ratio]) => {
     const o = a.createOscillator(); o.type = type;
-    o.frequency.setValueAtTime(f * ratio * 3, t); o.frequency.exponentialRampToValueAtTime(f * ratio, t + 0.22);
+    o.frequency.setValueAtTime(f * ratio * 1.5, t); o.frequency.exponentialRampToValueAtTime(f * ratio, t + 0.22);
     o.connect(lpf); o.start(); return o;
   });
-  const vib = a.createOscillator(), depth = G(f * 0.012); vib.frequency.value = 7; vib.connect(depth); oscs.forEach(o => depth.connect(o.frequency)); vib.start(t + 0.22);
-  lpf.frequency.setValueAtTime(6000, t); lpf.frequency.exponentialRampToValueAtTime(Math.min(f * 4, 6000), t + 0.3);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.28, t + 0.025);
+  const vib = a.createOscillator(), depth = G(f * 0.006); vib.frequency.value = 5; vib.connect(depth); oscs.forEach(o => depth.connect(o.frequency)); vib.start(t + 0.22);
+  lpf.frequency.setValueAtTime(2500, t); lpf.frequency.exponentialRampToValueAtTime(Math.min(f * 3, 2500), t + 0.3);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.15, t + 0.06);
   chain(lpf, g, bus);
   return () => {
     const u = a.currentTime; g.gain.cancelScheduledValues(u); g.gain.setValueAtTime(g.gain.value, u); g.gain.linearRampToValueAtTime(0, u + 0.2);
