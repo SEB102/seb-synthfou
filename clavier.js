@@ -8,8 +8,7 @@ const MODES = [
   ['Mixolydien', [0, 2, 4, 5, 7, 9, 10]], ['Locrien', [0, 1, 3, 5, 6, 8, 10]],
   ['Pentatonique majeure', [0, 2, 4, 7, 9]], ['Pentatonique mineure', [0, 3, 5, 7, 10]], ['Blues', [0, 3, 5, 6, 7, 10]],
 ];
-let scale = { root: 0, mode: 0 };
-try { const x = JSON.parse(localStorage.getItem('seb-airfaders-gamme')); if (MODES[x.mode] && ROOTS[x.root]) scale = x; } catch (e) {}
+let scale = { root: 0, mode: 2 };   // l'app s'ouvre toujours en Do mineur
 function snap(m) {
   const steps = MODES[scale.mode][1]; if (!steps) return m;
   const n = m - LO, len = steps.length, base = LO + scale.root;
@@ -44,7 +43,6 @@ function showScale() {
 }
 function setScale(change) {
   setKeys(new Set()); Object.assign(scale, change);
-  try { localStorage.setItem('seb-airfaders-gamme', JSON.stringify(scale)); } catch (e) {}
   showScale(); retune();
 }
-retune();   // boucles chargées avant la lecture de la gamme mémorisée
+retune();   // boucles chargées avant la mise en place de la gamme de départ
