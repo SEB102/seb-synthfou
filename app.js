@@ -4,6 +4,7 @@
 const $ = id => document.getElementById(id);
 const DWELL_BTN = 0.7, DWELL_FADER = 0.5, DWELL_KEY = 0.08, STILL = 1, TOL = 0.03;   // TOL : tremblement toléré, en fraction de la course
 const strips = [];
+const TITLES = ['Filtre', 'Résonance', 'Saturation', 'Redux', 'Chorus', 'Phaser', 'Auto Pan', 'Delay', 'Reverb', 'Volume'];
 const BTN_KEYS = 'AZERTYUIOP', FADER_KEYS = 'QSDFGHJKLM';   // raccourcis des boutons et faders 1 à 10
 // deux zones distinctes : les boutons en haut, les faders en dessous ; dans chacune, 1 à 5 à gauche, 6 à 10 à droite
 const zone = id => { const z = document.createElement('div'); z.className = 'zone'; z.id = id; document.querySelector('main').appendChild(z); return z; };
@@ -15,7 +16,7 @@ for (const [side, first] of [['L', 1], ['R', 6]]) {
     const btn = document.createElement('div'); btn.className = 'btn'; btn.id = 'B' + i; btn.innerHTML = i + '<kbd>' + BTN_KEYS[i - 1] + '</kbd>';
     buttons.appendChild(btn);
     const el = document.createElement('div'); el.className = 'strip'; el.id = 'S' + i;
-    el.innerHTML = '<div class="track"><div class="fill"></div><div class="knob"></div></div><div class="val">0</div><div class="name">Fader ' + i + '</div><kbd>' + FADER_KEYS[i - 1] + '</kbd>';
+    el.innerHTML = '<div class="track"><div class="fill"></div><div class="knob"></div></div><div class="val">0</div><div class="name">' + TITLES[i - 1] + '</div><kbd>' + FADER_KEYS[i - 1] + '</kbd>';
     faders.appendChild(el);
     const q = c => el.querySelector(c);
     q('.knob').style.bottom = '0%';
@@ -214,6 +215,7 @@ $('cam').onclick = () => { if (!AirHands.status.running) return startCamera(fals
 // page masquée : plus d'images analysées, aucune note ne doit rester tenue
 addEventListener('visibilitychange', () => { if (document.hidden) setKeys(new Set()); });
 addEventListener('pagehide', () => setKeys(new Set()));
+setValue(strips[9], 0.8);   // volume à 80 % à l'ouverture
 startCamera(true);   // la caméra démarre dès l'ouverture
 // si le navigateur a refusé ce démarrage sans geste, le premier toucher ou la première touche la relance
 const retry = e => { if (e.target !== $('cam') && !AirHands.status.running && !$('cam').disabled) startCamera(true); removeEventListener('pointerup', retry); removeEventListener('keydown', retry); };

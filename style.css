@@ -92,7 +92,8 @@
     .zone { padding: 4px; gap: 10px; }
     .hand { gap: 4px; }
     .btn { width: auto; height: 13vh; border-width: 3px; font-size: 14px; line-height: 1; }
-    .btn kbd, .strip kbd, .name { display: none; }
+    .btn kbd, .strip kbd { display: none; }
+    .name { font-size: 9px; line-height: 1; }
     .strip { padding: 2px 0; gap: 0; }
     .track { margin: 8px 0; }
     .knob { width: 34px; height: 16px; margin: 0 0 -8px -17px; }

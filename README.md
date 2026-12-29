@@ -16,7 +16,7 @@ https://seb102.github.io/seb-synthfou/ (ordinateur, Android, iPhone). Bouton ⛶
 - Menu **Pointeur** (barre du haut, souris en haut de l’écran) : Mains ou Tête.
 - Devant la caméra : rester sur un bouton le bascule, sur un fader le saisit, sur une touche la joue.
 - Clavier (AZERTY) : `AZERTYUIOP` boutons, `QSDFGHJKLM` faders (Maj pour descendre).
-- Faders 1 à 9 : filtre, résonance, saturation, réduction d'échantillonnage, chorus, phaser, auto pan, delay, réverbération. Fader 10 : volume.
+- Faders 1 à 9 : filtre, résonance, saturation, réduction d'échantillonnage, chorus, phaser, auto pan, delay, réverbération. Fader 10 : volume (80 % à l'ouverture).
 
 ## Licence
 CC BY-NC 4.0, © 2026 Sébastien Gay. Les boucles sont synthétisées par `boucles.py`. Détection des mains et du visage : MediaPipe (Google, Apache 2.0).
