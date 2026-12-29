@@ -2,6 +2,7 @@
 // rester 0,5 s sur un fader le saisit, il suit alors la hauteur de la main. Main immobile 1 s : la hauteur est fixée, et il faut
 // sortir de la zone puis y revenir pour la modifier. Parti avant (sur le côté, ou main perdue) : le fader revient à 0.
 const $ = id => document.getElementById(id);
+const bar = document.querySelector('header'); let barTimer, barUsed = false;   // barre du haut
 const DWELL_BTN = 0.7, DWELL_FADER = 0.5, DWELL_KEY = 0.08, STILL = 1, TOL = 0.03;   // TOL : tremblement toléré, en fraction de la course
 const strips = [];
 const TITLES = ['Filtre', 'Résonance', 'Saturation', 'Redux', 'Chorus', 'Phaser', 'Auto Pan', 'Delay', 'Reverb', 'Volume'];
@@ -124,6 +125,7 @@ function process(frame) {
   document.querySelectorAll('button.hover').forEach(b => b.classList.remove('hover'));
   for (const c of cursors) point(c, hands.find(h => h.side === c.side), frame.t);
   setKeys(new Set(cursors.map(c => c.key).filter(m => m !== null)));
+  if (!bar.classList.contains('away') && !bar.matches(':hover') && cursors.some(c => c.pos && c.pos.y < bar.offsetHeight)) hideBar();
 }
 // pointeur : le centroïde de la main (moyenne des 21 repères)
 const centroid = lm => ({ x: lm.reduce((a, p) => a + p.x, 0) / lm.length, y: lm.reduce((a, p) => a + p.y, 0) / lm.length });
@@ -193,16 +195,21 @@ let seen = null;
 })();
 
 // barre de paramètres : posée par-dessus, masquée à l'ouverture ; la souris en haut de l'écran la ramène, elle se masque seule 4 s après
-const bar = document.querySelector('header'); let barTimer;
 function showBar() {
   bar.classList.remove('away'); clearTimeout(barTimer);
   barTimer = setTimeout(() => {
     // elle reste tant qu'on s'en sert
     if (bar.matches(':hover') || document.activeElement.matches('header select, header input:not([type=checkbox])')) showBar();
     else bar.classList.add('away');
-  }, 4000);
+  }, 1500);
 }
-addEventListener('mousemove', e => { if (e.clientY < 40 || bar.contains(e.target)) showBar(); });
+// elle s'efface aussitôt que la souris, après y être passée, la quitte
+const hideBar = () => { clearTimeout(barTimer); barUsed = false; if (!document.activeElement.matches('header select, header input:not([type=checkbox])')) bar.classList.add('away'); };
+addEventListener('mousemove', e => {
+  if (bar.contains(e.target)) { barUsed = true; showBar(); }
+  else if (e.clientY < 12) showBar();
+  else if (barUsed && e.clientY > bar.offsetHeight) hideBar();
+});
 const say = (t, quiet) => { $('msg').textContent = t; if (!quiet) showBar(); };
 const camLabel = () => { $('cam').textContent = AirHands.status.running ? '■ Arrêter la caméra' : '▶ Démarrer la caméra'; };
 async function startCamera(quiet) {   // quiet : à l'ouverture, seule une erreur fait apparaître la barre
@@ -220,3 +227,12 @@ startCamera(true);   // la caméra démarre dès l'ouverture
 // si le navigateur a refusé ce démarrage sans geste, le premier toucher ou la première touche la relance
 const retry = e => { if (e.target !== $('cam') && !AirHands.status.running && !$('cam').disabled) startCamera(true); removeEventListener('pointerup', retry); removeEventListener('keydown', retry); };
 addEventListener('pointerup', retry); addEventListener('keydown', retry);
+
+// plein écran par défaut : le navigateur ne l'accorde qu'à un vrai geste, donc au premier clic, toucher ou appui de touche
+const goFull = e => {
+  if (e.key === 'Escape' || e.metaKey || e.ctrlKey) return;
+  removeEventListener('pointerup', goFull); removeEventListener('keydown', goFull);
+  const el = document.documentElement, ask = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (ask && e.target.id !== 'fsBtn' && !document.fullscreenElement) Promise.resolve(ask.call(el)).catch(() => {});
+};
+addEventListener('pointerup', goFull); addEventListener('keydown', goFull);
